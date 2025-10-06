@@ -1,0 +1,9 @@
+﻿################################################################################
+# This .gitignore file was automatically created by Microsoft(R) Visual Studio.
+################################################################################
+
+/ABCRetailAPP/.vs
+/ABCRetailAPP/bin
+/ABCRetailAPP/wwwroot
+/ABCRetailAPP/obj
+/ABCRetailAPP/Properties
