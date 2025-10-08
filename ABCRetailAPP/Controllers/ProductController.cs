@@ -21,7 +21,7 @@ namespace ABCRetailAPP.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var products = await _api.GetProductAsync();
+            var products = await _api.GetProductsAsync();
             return View(products);
         }
 

@@ -1,37 +1,10 @@
-﻿using System;
-
-namespace ABCRetailers.Models
+﻿namespace ABCRetailer.Functions.Models
 {
-    // -------------------------------
-    // Customer DTO
-    // -------------------------------
-    public class CustomerDto
-    {
-        public string Id { get; set; }      // Assigned by system
-        public string Name { get; set; }
-        public string Email { get; set; }
-    }
 
-    // -------------------------------
-    // Product DTO
-    // -------------------------------
-    public class ProductDto
-    {
-        public string Id { get; set; }      // Assigned by system
-        public string Name { get; set; }
-        public decimal Price { get; set; }
-        public int StockQuantity { get; set; }
-    }
+    public record CustomerDto(string Id, string Name, string Surname, string Username, string Email, string ShippingAddress);
+    public record ProductDto(string Id, string ProductName, string Description, decimal Price, int StockAvailable, string ImageUrl);
+    public record OrderDto(
+        string Id, string CustomerId, string ProductId, string ProductName,
+        int Quantity, decimal UnitPrice, decimal TotalAmount, DateTimeOffset OrderDateUtc, string Status);
 
-    // -------------------------------
-    // Order DTO
-    // -------------------------------
-    public class OrderDto
-    {
-        public string Id { get; set; }        // Assigned by system
-        public string CustomerId { get; set; }
-        public DateTime OrderDate { get; set; }
-        public string Status { get; set; }    // Pending / Processed
-        public decimal TotalAmount { get; set; }
-    }
 }

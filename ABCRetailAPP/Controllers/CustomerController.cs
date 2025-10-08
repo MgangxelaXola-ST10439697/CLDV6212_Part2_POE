@@ -63,7 +63,7 @@ namespace ABCRetailAPP.Controllers
                 try
                 {
                     // Reuse AddCustomerAsync for updates if your Azure Function handles upserts
-                    await _api.UpdateCustomerAsync(customer);
+                    await _api.UpdateCustomerAsync(customer.CustomerId,customer);
                     TempData["Success"] = "Customer updated successfully!";
                     return RedirectToAction(nameof(Index));
                 }
@@ -76,6 +76,7 @@ namespace ABCRetailAPP.Controllers
 
             
         }
+        [HttpPost ]
         public async Task<IActionResult> Delete(string id)
         {
             try

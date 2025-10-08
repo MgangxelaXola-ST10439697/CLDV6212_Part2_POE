@@ -10,21 +10,15 @@ namespace ABCRetailer.Functions.Entities
     public class CustomerEntity : ITableEntity
     {
         public string PartitionKey { get; set; } = "Customer";
-        public string RowKey { get; set; }           // CustomerId
+        public string RowKey { get; set; } = Guid.NewGuid().ToString("N");
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
 
-        // Custom fields
-        public string Name { get; set; }
-        public string Email { get; set; }
-
-        public CustomerEntity() { }
-
-        public CustomerEntity(string partitionKey, string rowKey)
-        {
-            PartitionKey = partitionKey;
-            RowKey = rowKey;
-        }
+        public string Name { get; set; } = "";
+        public string Surname { get; set; } = "";
+        public string Username { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string ShippingAddress { get; set; } = "";
     }
 
     // -------------------------
@@ -33,23 +27,17 @@ namespace ABCRetailer.Functions.Entities
     public class ProductEntity : ITableEntity
     {
         public string PartitionKey { get; set; } = "Product";
-        public string RowKey { get; set; }           // ProductId
+        public string RowKey { get; set; } = Guid.NewGuid().ToString("N");
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
 
-        // Custom fields
-        public string Name { get; set; }
-        public decimal Price { get; set; }
-        public int StockQuantity { get; set; }
-
-        public ProductEntity() { }
-
-        public ProductEntity(string partitionKey, string rowKey)
-        {
-            PartitionKey = partitionKey;
-            RowKey = rowKey;
-        }
+        public string ProductName { get; set; } = "";
+        public string Description { get; set; } = "";
+        public double Price { get; set; }   // stored as double in Table
+        public int StockAvailable { get; set; }
+        public string ImageUrl { get; set; } = "";
     }
+
 
     // -------------------------
     // Order Entity
@@ -57,22 +45,18 @@ namespace ABCRetailer.Functions.Entities
     public class OrderEntity : ITableEntity
     {
         public string PartitionKey { get; set; } = "Order";
-        public string RowKey { get; set; }           // OrderId
+        public string RowKey { get; set; } = Guid.NewGuid().ToString("N");
         public DateTimeOffset? Timestamp { get; set; }
         public ETag ETag { get; set; }
 
-        // Custom fields
-        public string CustomerId { get; set; }
-        public DateTime OrderDate { get; set; }
-        public string Status { get; set; }           // e.g., "Pending", "Completed"
-        public decimal TotalAmount { get; set; }
-
-        public OrderEntity() { }
-
-        public OrderEntity(string partitionKey, string rowKey)
-        {
-            PartitionKey = partitionKey;
-            RowKey = rowKey;
-        }
+        public string CustomerId { get; set; } = "";
+        public string ProductId { get; set; } = "";
+        public string ProductName { get; set; } = "";
+        public int Quantity { get; set; }
+        public double UnitPrice { get; set; } // stored as double
+        public DateTimeOffset OrderDateUtc { get; set; } = DateTimeOffset.UtcNow;
+        public string Status { get; set; } = "Submitted";
     }
+
 }
+

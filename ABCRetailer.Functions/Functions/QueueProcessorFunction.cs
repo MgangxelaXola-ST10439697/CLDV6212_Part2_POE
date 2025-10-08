@@ -8,19 +8,21 @@ namespace ABCRetailers.Functions.Functions
         [Function("OrderNotifications_Processor")]
         public void OrderNotificationsProcessor(
             [QueueTrigger("%QUEUE_ORDER_NOTIFICATIONS%", Connection = "STORAGE_CONNECTION")] string message,
-            FunctionContext context)
+            FunctionContext ctx)
         {
-            var logger = context.GetLogger("OrderNotifications_Processor");
-            logger.LogInformation($"Order notification message received: {message}");
+            var log = ctx.GetLogger("OrderNotifications_Processor");
+            log.LogInformation($"OrderNotifications message: {message}");
+            
         }
 
         [Function("StockUpdates_Processor")]
         public void StockUpdatesProcessor(
             [QueueTrigger("%QUEUE_STOCK_UPDATES%", Connection = "STORAGE_CONNECTION")] string message,
-            FunctionContext context)
+            FunctionContext ctx)
         {
-            var logger = context.GetLogger("StockUpdates_Processor");
-            logger.LogInformation($"Stock update message received: {message}");
+            var log = ctx.GetLogger("StockUpdates_Processor");
+            log.LogInformation($"StockUpdates message: {message}");
+            
         }
     }
 }

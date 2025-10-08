@@ -1,82 +1,48 @@
-﻿using System;
-using ABCRetailer.Functions.Entities;
-using ABCRetailers.Entities;
-using ABCRetailers.Models;
+﻿using ABCRetailer.Functions.Entities;
+using ABCRetailer.Functions.Models;  // ✅ fixed namespace (removed the extra “s”)
 
-namespace ABCRetailers.Helpers
+namespace ABCRetailer.Functions.Helpers  // ✅ fixed namespace (removed the extra “s”)
 {
     public static class Map
     {
-        // -------------------------------
-        // Customer
-        // -------------------------------
-        public static CustomerEntity ToEntity(CustomerDto dto)
-        {
-            return new CustomerEntity("CustomerPartition", dto.Id ?? Guid.NewGuid().ToString())
-            {
-                Name = dto.Name,
-                Email = dto.Email
-            };
-        }
+        // Table Entity -> DTOs returned to MVC
 
-        public static CustomerDto ToDto(CustomerEntity entity)
-        {
-            return new CustomerDto
-            {
-                Id = entity.RowKey,
-                Name = entity.Name,
-                Email = entity.Email
-            };
-        }
+        public static CustomerDto ToDto(CustomerEntity e)
+            => new(
+                Id: e.RowKey,
+                Name: e.Name,
+                Surname: e.Surname,
+                Username: e.Username,
+                Email: e.Email,
+                ShippingAddress: e.ShippingAddress
+            );
 
-        // -------------------------------
-        // Product
-        // -------------------------------
-        public static ProductEntity ToEntity(ProductDto dto)
-        {
-            return new ProductEntity("ProductPartition", dto.Id ?? Guid.NewGuid().ToString())
-            {
-                Name = dto.Name,
-                Price = dto.Price,
-                StockQuantity = dto.StockQuantity
-            };
-        }
+        public static ProductDto ToDto(ProductEntity e)
+            => new(
+                Id: e.RowKey,
+                ProductName: e.ProductName,
+                Description: e.Description,
+                Price: (decimal)e.Price, // stored as double in Table, cast to decimal for MVC
+                StockAvailable: e.StockAvailable,
+                ImageUrl: e.ImageUrl
+            );
 
-        public static ProductDto ToDto(ProductEntity entity)
+        public static OrderDto ToDto(OrderEntity e)
         {
-            return new ProductDto
-            {
-                Id = entity.RowKey,
-                Name = entity.Name,
-                Price = entity.Price,
-                StockQuantity = entity.StockQuantity
-            };
-        }
+            var unitPrice = (decimal)e.UnitPrice; // double -> decimal for money in MVC
+            var total = unitPrice * e.Quantity;
 
-        // -------------------------------
-        // Order
-        // -------------------------------
-        public static OrderEntity ToEntity(OrderDto dto)
-        {
-            return new OrderEntity("OrderPartition", dto.Id ?? Guid.NewGuid().ToString())
-            {
-                CustomerId = dto.CustomerId,
-                OrderDate = dto.OrderDate,
-                Status = dto.Status,
-                TotalAmount = dto.TotalAmount
-            };
-        }
-
-        public static OrderDto ToDto(OrderEntity entity)
-        {
-            return new OrderDto
-            {
-                Id = entity.RowKey,
-                CustomerId = entity.CustomerId,
-                OrderDate = entity.OrderDate,
-                Status = entity.Status,
-                TotalAmount = entity.TotalAmount
-            };
+            return new OrderDto(
+                Id: e.RowKey,
+                CustomerId: e.CustomerId,
+                ProductId: e.ProductId,
+                ProductName: e.ProductName,
+                Quantity: e.Quantity,
+                UnitPrice: unitPrice,
+                TotalAmount: total,
+                OrderDateUtc: e.OrderDateUtc,
+                Status: e.Status
+            );
         }
     }
 }
