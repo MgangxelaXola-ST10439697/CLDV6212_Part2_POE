@@ -58,24 +58,22 @@ namespace ABCRetailAPP.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Customer customer)
         {
-            if (ModelState.IsValid) return View(customer);
-            {
-                try
-                {
-                    // Reuse AddCustomerAsync for updates if your Azure Function handles upserts
-                    await _api.UpdateCustomerAsync(customer.CustomerId,customer);
-                    TempData["Success"] = "Customer updated successfully!";
-                    return RedirectToAction(nameof(Index));
-                }
-                catch (Exception ex)
-                {
-                    ModelState.AddModelError("", $"Error updating customer: {ex.Message}");
-                    return View(customer);
-                }
-            }
+            if (!ModelState.IsValid) return View(customer); // Fixed: Added the NOT operator
 
-            
+            try
+            {
+                await _api.UpdateCustomerAsync(customer.CustomerId, customer);
+                TempData["Success"] = "Customer updated successfully!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", $"Error updating customer: {ex.Message}");
+                return View(customer);
+            }
         }
+
+  
         [HttpPost ]
         public async Task<IActionResult> Delete(string id)
         {

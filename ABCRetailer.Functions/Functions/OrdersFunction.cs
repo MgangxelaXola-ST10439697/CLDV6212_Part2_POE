@@ -1,7 +1,10 @@
+ï»¿using System;
+using System.Collections.Generic;
 using System.Text.Json;
-using ABCRetailer.Functions.Entities;   
-using ABCRetailers.Functions.Helpers;
+using ABCRetailer.Functions.Entities;
+using ABCRetailer.Functions.Helpers;
 using ABCRetailer.Functions.Models;
+using ABCRetailers.Functions.Helpers;
 using Azure.Data.Tables;
 using Azure.Storage.Queues;
 using Microsoft.Azure.Functions.Worker;
@@ -97,7 +100,7 @@ public class OrdersFunctions
         if (product.StockAvailable < input.Quantity)
             return HttpJson.Bad(req, $"Insufficient stock. Available: {product.StockAvailable}");
 
-        // Snapshot price & reduce stock (naïve; for concurrency use ETag preconditions)
+        // Snapshot price & reduce stock (naï¿½ve; for concurrency use ETag preconditions)
         var order = new OrderEntity
         {
             CustomerId = input.CustomerId,

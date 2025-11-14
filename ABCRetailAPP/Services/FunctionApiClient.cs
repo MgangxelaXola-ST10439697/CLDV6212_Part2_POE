@@ -48,6 +48,7 @@ public class FunctionsApiClient : IFunctionsApi
         {
             name = c.Name,
             surname = c.Surname,
+            phoneNumber = c.PhoneNumber,
             username = c.Username,
             email = c.Email,
             shippingAddress = c.ShippingAddress
@@ -58,6 +59,7 @@ public class FunctionsApiClient : IFunctionsApi
         {
             name = c.Name,
             surname = c.Surname,
+            phoneNumber = c.PhoneNumber,
             username = c.Username,
             email = c.Email,
             shippingAddress = c.ShippingAddress
@@ -177,22 +179,24 @@ public class FunctionsApiClient : IFunctionsApi
 
         return new Order
         {
-            OrderId = d.Id, // <-- use OrderId
+            RowKey = d.Id, // Set RowKey which makes OrderId return this value
             CustomerId = d.CustomerId,
+            Username = d.Username ?? string.Empty,
             ProductId = d.ProductId,
             ProductName = d.ProductName,
             Quantity = d.Quantity,
             UnitPrice = (double)d.UnitPrice,
-            OrderDate = d.OrderDate, // <-- OrderDate
-            Status = status.ToString() // <-- string
+            TotalPrice = (double)(d.UnitPrice * d.Quantity),
+            OrderDate = d.OrderDate,
+            Status = status.ToString()
         };
     }
-
 
     // ---------- DTOs ----------
     private sealed record OrderDto(
         string Id,
         string CustomerId,
+        string? Username,
         string ProductId,
         string ProductName,
         int Quantity,

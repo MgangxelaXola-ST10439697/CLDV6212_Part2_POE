@@ -40,7 +40,7 @@ namespace ABCRetailAPP.Controllers
 
                 if (decimal.TryParse(priceFormValue, out var parsedPrice))
                 {
-                    product.Price = (decimal)parsedPrice;
+                    product.Price = parsedPrice;
                     _logger.LogInformation("Successfully parsed price: {Price}", parsedPrice);
                 }
                 else
@@ -61,15 +61,7 @@ namespace ABCRetailAPP.Controllers
                         return View(product);
                     }
 
-                    if (imageFile != null && imageFile.Length > 0)
-                    {
-                        var imageUrl = await _api.CreateProductAsync(product, imageFile); // Upload image via API
-                        product.ImageUrl = imageUrl.ImageUrl; // Adjust based on your API return
-                    }
-                    else
-                    {
-                        await _api.CreateProductAsync(product, null);
-                    }
+                    var createdProduct = await _api.CreateProductAsync(product, imageFile);
 
                     TempData["Success"] = $"Product '{product.ProductName}' created successfully with price {product.Price:C}!";
                     return RedirectToAction(nameof(Index));
@@ -107,7 +99,7 @@ namespace ABCRetailAPP.Controllers
             {
                 if (decimal.TryParse(priceFormValue, out var parsedPrice))
                 {
-                    product.Price = (decimal)parsedPrice;
+                    product.Price = parsedPrice;
                     _logger.LogInformation("Edit: Successfully parsed price: {Price}", parsedPrice);
                 }
             }
@@ -127,15 +119,8 @@ namespace ABCRetailAPP.Controllers
                     originalProduct.Price = product.Price;
                     originalProduct.StockAvailable = product.StockAvailable;
 
-                    if (imageFile != null && imageFile.Length > 0)
-                    {
-                        var imageUrl = await _api.UpdateProductAsync(originalProduct, product.ProductId, imageFile);
-                        originalProduct.ImageUrl = imageUrl.ImageUrl; // Adjust based on API return
-                    }
-                    else
-                    {
-                        await _api.UpdateProductAsync(originalProduct, product.ProductId, null);
-                    }
+                    // FIXED: Pass id first, then product, then imageFile
+                    var updatedProduct = await _api.UpdateProductAsync(product.ProductId, originalProduct, imageFile);
 
                     TempData["Success"] = "Product updated successfully.";
                     return RedirectToAction(nameof(Index));

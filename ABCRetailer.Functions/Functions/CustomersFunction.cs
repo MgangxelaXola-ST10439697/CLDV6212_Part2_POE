@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using ABCRetailer.Functions.Entities;
-using ABCRetailers.Functions.Helpers;
+using ABCRetailer.Functions.Helpers;
 using ABCRetailer.Functions.Models;
+using ABCRetailers.Functions.Helpers;
 using Azure.Data.Tables;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;

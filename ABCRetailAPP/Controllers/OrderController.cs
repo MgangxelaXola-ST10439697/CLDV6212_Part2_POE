@@ -1,10 +1,11 @@
 ﻿using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
 using ABCRetailAPP.Models;
 using ABCRetailAPP.Models.ViewModels;
 using ABCRetailAPP.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 
 namespace ABCRetailAPP.Controllers;
 
@@ -44,14 +45,46 @@ public class OrderController : Controller
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(OrderCreateViewModel model)
     {
+        
+        _logger.LogInformation("=== ORDER CREATE DEBUG ===");
+        _logger.LogInformation($"CustomerId: '{model.CustomerId ?? "NULL"}'");
+        _logger.LogInformation($"ProductId: '{model.ProductId ?? "NULL"}'");
+        _logger.LogInformation($"Quantity: {model.Quantity}");
+        _logger.LogInformation($"OrderDate: {model.OrderDate}");
+        _logger.LogInformation($"ModelState.IsValid: {ModelState.IsValid}");
+
+        
+        if (!ModelState.IsValid)
+        {
+            foreach (var error in ModelState)
+            {
+                _logger.LogError($"Key: {error.Key}, Errors: {string.Join(", ", error.Value.Errors.Select(e => e.ErrorMessage))}");
+            }
+        }
+
         if (!ModelState.IsValid)
         {
             await PopulateDropdowns(model);
             return View(model);
         }
 
+        _logger.LogInformation("Attempting to fetch customer and product...");
+
         var customer = await _api.GetCustomerAsync(model.CustomerId);
         var product = await _api.GetProductAsync(model.ProductId);
+
+        _logger.LogInformation($"Customer found: {customer != null}");
+        _logger.LogInformation($"Product found: {product != null}");
+
+        if (customer != null)
+        {
+            _logger.LogInformation($"Customer: {customer.Name} {customer.Surname}");
+        }
+
+        if (product != null)
+        {
+            _logger.LogInformation($"Product: {product.ProductName}, Price: {product.Price}");
+        }
 
         if (customer is null || product is null)
         {
@@ -120,5 +153,69 @@ public class OrderController : Controller
     {
         model.Customers = await _api.GetCustomersAsync();
         model.Products = await _api.GetProductsAsync();
+    }
+
+    // GET: Order/MyOrders (For Customers)
+    [Authorize(Roles = "Customer")]
+    public async Task<IActionResult> MyOrders()
+    {
+        try
+        {
+            var username = User.Identity?.Name;
+            if (string.IsNullOrEmpty(username))
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
+            var allOrders = await _api.GetOrdersAsync();
+            var myOrders = allOrders.Where(o => o.Username == username)
+                                     .OrderByDescending(o => o.OrderDate)
+                                     .ToList();
+
+            return View(myOrders);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading customer orders");
+            TempData["Error"] = "Error loading your orders.";
+            return View(new List<Order>());
+        }
+    }
+
+    // GET: Order/Manage (For Admins)
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Manage()
+    {
+        try
+        {
+            var orders = await _api.GetOrdersAsync();
+            return View(orders.OrderByDescending(o => o.OrderDate).ToList());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error loading orders for management");
+            TempData["Error"] = "Error loading orders.";
+            return View(new List<Order>());
+        }
+    }
+
+    // POST: Order/UpdateStatus (For Admins)
+    [HttpPost]
+    [Authorize(Roles = "Admin")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateStatus(string orderId, string status)
+    {
+        try
+        {
+            await _api.UpdateOrderStatusAsync(orderId, status);
+            TempData["Success"] = $"Order status updated to {status}";
+            return RedirectToAction(nameof(Manage));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error updating order status");
+            TempData["Error"] = "Error updating order status.";
+            return RedirectToAction(nameof(Manage));
+        }
     }
 }

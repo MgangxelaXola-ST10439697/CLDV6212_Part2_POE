@@ -16,20 +16,20 @@ namespace ABCRetailAPP.Services
         // -------------------------------
         // Products (Blob Storage)
         // -------------------------------
-        Task<List<Product>> GetProductsAsync(); // ✅ FIXED: plural "Products"
+        Task<List<Product>> GetProductsAsync();
         Task<Product?> GetProductAsync(string id);
         Task<Product> CreateProductAsync(Product product, IFormFile? imageFile);
-        Task<Product> UpdateProductAsync(Product product, string id, IFormFile? imageFile);
+        Task<Product> UpdateProductAsync(string id, Product product, IFormFile? imageFile); // FIXED: id first
         Task DeleteProductAsync(string id);
 
         // -------------------------------
         // Orders (Queue/Table Storage)
         // -------------------------------
         Task<List<Order>> GetOrdersAsync();
-        Task<Order?> GetOrderAsync(string orderId); // ✅ FIXED: singular "Order"
+        Task<Order?> GetOrderAsync(string orderId);
         Task<Order> CreateOrderAsync(string customerId, string productId, int quantity);
         Task UpdateOrderStatusAsync(string id, string newStatus);
-        Task DeleteOrderAsync(string id); // ✅ FIXED: renamed from DeleteOrderStatusAsync
+        Task DeleteOrderAsync(string id);
 
         // -------------------------------
         // Files (File Storage)

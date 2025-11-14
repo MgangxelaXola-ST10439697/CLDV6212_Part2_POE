@@ -29,7 +29,12 @@
                     <option value="">-- Select Product --</option>
                     @foreach (var product in Model.Products)
                     {
-                        <option value="@product.RowKey">@product.ProductName - @product.Price.ToString("C") (Stock: @product.StockAvailable)</option>
+                        <option value="@product.RowKey"
+                                data-price="@product.Price"
+                                data-stock="@product.StockAvailable"
+                                data-name="@product.ProductName">
+                            @product.ProductName - @product.Price.ToString("C") (Stock: @product.StockAvailable)
+                        </option>
                     }
                 </select>
                 <span asp-validation-for="ProductId" class="text-danger"></span>
